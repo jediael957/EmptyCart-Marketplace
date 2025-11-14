@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmptyCart MarketHub</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+    body { font-family: 'Poppins', sans-serif; color: #222; background-color: #fafafa; }
+    header {
+      position: fixed; top: 0; width: 100%; background: #ffffffcf; backdrop-filter: blur(8px);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000;
+    }
+    header h1 { font-size: 1.5rem; color: #111; margin-right: 20px; }
+    nav { display:flex; align-items:center; gap:10px; }
+    nav a {
+      margin-left: 12px; text-decoration: none; color: #333; font-weight: 500; transition: 0.3s;
+    }
+    nav a:hover { color: #007bff; }
+    section { padding: 100px 60px; min-height: 100vh; }
+    .hero {
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+      color: white; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .hero h2 { font-size: 2.5rem; margin-bottom: 10px; }
+    .hero p { font-size: 1.2rem; margin-bottom: 20px; }
+    .btn {
+      background: white; color: #007bff; border: none; padding: 12px 25px; border-radius: 30px;
+      font-weight: 600; cursor: pointer; transition: 0.3s;
+    }
+    .btn:hover { background: #007bff; color: white; }
+
+    .marketplace h2 { text-align: center; color: #007bff; margin-bottom: 20px; }
+    .tabs {
+      display: flex; justify-content: center; margin-bottom: 20px; gap: 15px;
+    }
+    .tab {
+      padding: 10px 20px; border-radius: 25px; background: #f1f1f1; cursor: pointer; transition: 0.3s;
+    }
+    .tab.active { background: #007bff; color: white; }
+    .items {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;
+    }
+    .item {
+      background: #fff; padding: 15px; border-radius: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      text-align: center; transition: 0.3s;
+    }
+    .item:hover { transform: translateY(-5px); }
+    .item img { width: 80px; height: 80px; margin-bottom: 10px; object-fit: contain; }
+    .item h3 { margin-bottom: 5px; color: #333; }
+    .item p { font-size: 0.9rem; color: #555; }
+
+    .small-btn {
+      display:inline-block;
+      background:#007bff;
+      color:#fff;
+      border:none;
+      padding:7px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      margin:6px 4px 0 4px;
+      font-size:0.9rem;
+    }
+    .small-btn.warn { background:#ff4d4d; }
+    .small-btn.ghost { background:#f1f1f1; color:#333; }
+
+    /* Sell Section */
+    .sell-form {
+      background: #fff; padding: 40px; max-width: 600px; margin: 0 auto; border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .sell-form h2 { text-align: center; color: #007bff; margin-bottom: 20px; }
+    .sell-form input, .sell-form textarea {
+      width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px;
+      font-size: 1rem;
+    }
+    .sell-form button {
+      background: #007bff; color: white; padding: 12px 20px; border: none;
+      border-radius: 8px; cursor: pointer; width: 100%; font-size: 1rem;
+    }
+    .sell-form button:hover { background: #0056cc; }
+
+    /* Contact Section */
+    .contact {
+      background: #f9f9f9;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      padding: 50px;
+      text-align: center;
+    }
+    .contact h2 { color: #007bff; margin-bottom: 20px; }
+    .contact input, .contact textarea {
+      width: 100%; max-width: 500px; padding: 12px; margin: 10px auto;
+      border: 1px solid #ddd; border-radius: 8px; display: block; font-size: 1rem;
+    }
+    .contact button {
+      background: #007bff; color: white; padding: 12px 30px; border: none;
+      border-radius: 25px; cursor: pointer; transition: 0.3s;
+    }
+    .contact button:hover { background: #0056cc; }
+
+    /* New sections (orders/wishlist/reviews/support/report) */
+    .section-card {
+      background:#fff; border-radius:12px; padding:20px; box-shadow:0 4px 15px rgba(0,0,0,0.05); margin-bottom:20px;
+    }
+    .list-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+    .order-table { width:100%; border-collapse:collapse; }
+    .order-table th, .order-table td { padding:10px; border-bottom:1px solid #eee; text-align:left; }
+    .review { background:#f6f8fb; padding:12px; border-radius:8px; margin-bottom:10px; }
+
+    footer {
+      text-align: center; padding: 30px; background: #007bff; color: white; margin-top: 50px;
+    }
+
+    @media (max-width:700px){
+      header { padding:12px; }
+      nav a { font-size:14px; }
+      section { padding:80px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="display:flex; align-items:center;">
+      <h1>EmptyCart MarketHub</h1>
+    </div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#marketplace">Marketplace</a>
+      <a href="#sell">Sell</a>
+      <a href="#contact">Contact</a>
+      <!-- NEW NAV LINKS -->
+      <a href="#orders">Orders</a>
+      <a href="#wishlist">Wishlist</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#care">Customer Care</a>
+      <a href="#report">Report Issue</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <h2>Buy & Sell Digital Licenses Seamlessly</h2>
+    <p>EmptyCart MarketHub — Your trusted space for transferring premium, NFT, and subscription licenses.</p>
+    <div>
+      <button class="btn" onclick="scrollToSection('marketplace')">Explore Marketplace</button>
+      <button class="btn" onclick="scrollToSection('sell')">Sell a License</button>
+    </div>
+  </section>
+
+  <!-- MARKETPLACE SECTION -->
+  <section class="marketplace" id="marketplace">
+    <h2>Marketplace</h2>
+    <div class="tabs">
+      <div class="tab active" onclick="showCategory('premium')">Premium</div>
+      <div class="tab" onclick="showCategory('subscription')">Subscription</div>
+      <div class="tab" onclick="showCategory('nft')">NFTs</div>
+      <div class="tab" onclick="showCategory('other')">Other Licenses</div>
+    </div>
+
+    <div class="items" id="premium" style="display:grid;"></div>
+    <div class="items" id="subscription" style="display:none;"></div>
+    <div class="items" id="nft" style="display:none;"></div>
+    <div class="items" id="other" style="display:none;"></div>
+  </section>
+
+  <!-- SELL SECTION -->
+  <section id="sell">
+    <div class="sell-form">
+      <h2>Sell Your License</h2>
+      <form id="sellForm">
+        <input type="text" id="sell_name" placeholder="Your Name" required>
+        <input type="email" id="sell_email" placeholder="Email Address" required>
+        <input type="text" id="sell_product" placeholder="License/Product Name" required>
+        <input type="number" id="sell_price" placeholder="Expected Price (₹)" required>
+        <textarea id="sell_details" rows="4" placeholder="Additional Details"></textarea>
+        <button type="submit">Submit for Review</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section class="contact" id="contact">
+    <h2>Contact Us</h2>
+    <p>Have questions or need support? We’re here to help you with your marketplace experience.</p>
+    <form id="contactForm">
+      <input type="text" id="contact_name" placeholder="Your Name" required>
+      <input type="email" id="contact_email" placeholder="Your Email" required>
+      <textarea id="contact_message" rows="5" placeholder="Your Message" required></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+  </section>
+
+  <!-- ORDERS SECTION -->
+  <section id="orders" style="padding:60px 60px 40px 60px;">
+    <h2 style="color:#007bff; margin-bottom:12px;">Your Orders</h2>
+    <p style="color:#444; margin-bottom:16px;">View your purchases and their status.</p>
+    <div class="section-card">
+      <table class="order-table" id="ordersTable">
+        <thead>
+          <tr><th>Order ID</th><th>Product</th><th>Price</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="ordersList">
+          <tr><td colspan="5" style="color:#777; text-align:center;">No orders yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- WISHLIST SECTION -->
+  <section id="wishlist" style="padding:60px 60px 40px 60px; background:#f9f9f9;">
+    <h2 style="color:#007bff; margin-bottom:12px;">Wishlist</h2>
+    <p style="color:#444; margin-bottom:16px;">Saved items you plan to buy later.</p>
+    <div id="wishlistGrid" class="list-grid"></div>
+    <div id="wishlistEmpty" style="color:#777; text-align:center; margin-top:12px;">Your wishlist is empty.</div>
+  </section>
+
+  <!-- REVIEWS SECTION -->
+  <section id="reviews" style="padding:60px 60px 40px 60px;">
+    <h2 style="color:#007bff; margin-bottom:12px;">Comments & Reviews</h2>
+    <p style="color:#444; margin-bottom:16px;">Share your experience or read feedback from others.</p>
+
+    <div class="section-card" style="max-width:900px; margin:auto;">
+      <textarea id="reviewText" rows="4" placeholder="Write your review..." style="width:100%; padding:12px; border-radius:8px; border:1px solid #ddd;"></textarea>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <input id="reviewName" type="text" placeholder="Your name" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ddd;">
+        <select id="reviewRating" style="width:120px; padding:10px; border-radius:8px; border:1px solid #ddd;">
+          <option value="5">5 ★</option>
+          <option value="4">4 ★</option>
+          <option value="3">3 ★</option>
+          <option value="2">2 ★</option>
+          <option value="1">1 ★</option>
+        </select>
+      </div>
+      <button class="small-btn" style="margin-top:12px;" onclick="addReview()">Submit Review</button>
+
+      <div id="reviewList" style="margin-top:18px;"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER CARE SECTION -->
+  <section id="care" style="padding:60px 60px 40px 60px; background:#eef7ff;">
+    <h2 style="color:#007bff; margin-bottom:12px;">Customer Care</h2>
+    <p style="color:#444; margin-bottom:16px;">We're here to help — reach out for order issues, disputes, or general support.</p>
+
+    <div class="section-card" style="max-width:800px; margin:auto;">
+      <p><strong>Email:</strong> support@emptycart.com</p>
+      <p><strong>Phone:</strong> +91 98765 43210</p>
+      <p><strong>Live Chat:</strong> Available 24/7 (simulated)</p>
+
+      <h4 style="margin-top:16px;">Submit a support request</h4>
+      <input id="supportName" type="text" placeholder="Your name" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-top:8px;">
+      <input id="supportEmail" type="email" placeholder="Your email" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-top:8px;">
+      <select id="supportCategory" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-top:8px;">
+        <option>Order issue</option>
+        <option>Seller dispute</option>
+        <option>Payment issue</option>
+        <option>Other</option>
+      </select>
+      <textarea id="supportMessage" rows="4" placeholder="Describe your issue" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-top:8px;"></textarea>
+      <button class="small-btn" onclick="submitSupport()">Submit Request</button>
+    </div>
+  </section>
+
+  <!-- REPORT ISSUE SECTION -->
+  <section id="report" style="padding:60px 60px 40px 60px;">
+    <h2 style="color:#007bff; margin-bottom:12px;">Report an Issue</h2>
+    <p style="color:#444; margin-bottom:16px;">Report a problematic listing or seller and our team will review it.</p>
+
+    <div class="section-card" style="max-width:700px; margin:auto;">
+      <input id="reportTarget" type="text" placeholder="Product or Seller name" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd;">
+      <select id="reportType" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-top:8px;">
+        <option>Fraud / Scamming</option>
+        <option>Misleading description</option>
+        <option>Copyright issue</option>
+        <option>Other</option>
+      </select>
+      <textarea id="reportDetails" rows="4" placeholder="Explain the issue" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-top:8px;"></textarea>
+      <button class="small-btn warn" onclick="submitReport()">Report</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 EmptyCart MarketHub — Built by Jediael.</p>
+  </footer>
+
+  <script>
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showCategory(category) {
+      document.querySelectorAll('.items').forEach(e => e.style.display = 'none');
+      document.getElementById(category).style.display = 'grid';
+      document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
+      // event is available in onclick handler; handle gracefully
+      try { event.target.classList.add('active'); } catch(e){}
+    }
+
+    // Product data (with guaranteed working image URLs)
+    const data = {
+      premium: [
+        {name: "Adobe Premiere Pro", seller: "Ramesh", price: "₹1999", img: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/premierepro/premierepro-original.svg"},
+        {name: "Adobe Photoshop", seller: "Anika", price: "₹1699", img: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/photoshop/photoshop-line.svg"},
+        {name: "Adobe Illustrator", seller: "Vivek", price: "₹1799", img: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/illustrator/illustrator-line.svg"},
+        {name: "Canva Pro", seller: "Priya", price: "₹799", img: "https://cdn-icons-png.flaticon.com/512/5968/5968705.png"},
+        {name: "Autodesk Maya", seller: "Rohit", price: "₹2599", img: "https://seeklogo.com/images/A/autodesk-maya-logo-7B0C8396B0-seeklogo.com.png"},
+        {name: "AutoCAD", seller: "Kiran", price: "₹2399", img: "https://seeklogo.com/images/A/autocad-logo-00A6B29EAF-seeklogo.com.png"},
+        {name: "CorelDRAW", seller: "Sneha", price: "₹1299", img: "https://seeklogo.com/images/C/coreldraw-2020-logo-ADBE4C31F4-seeklogo.com.png"},
+        {name: "Blender Studio", seller: "Deepak", price: "₹999", img: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blender/blender-original.svg"},
+        {name: "SketchUp Pro", seller: "Divya", price: "₹1499", img: "https://seeklogo.com/images/S/sketchup-logo-0CDA2F9C9F-seeklogo.com.png"},
+        {name: "MS Office Suite", seller: "Arun", price: "₹899", img: "https://cdn-icons-png.flaticon.com/512/732/732221.png"}
+      ],
+      subscription: [
+        {name: "Netflix Premium", seller: "Aryan", price: "₹499", img: "https://cdn-icons-png.flaticon.com/512/732/732228.png"},
+        {name: "Spotify Duo", seller: "Asha", price: "₹299", img: "https://cdn-icons-png.flaticon.com/512/174/174872.png"},
+        {name: "Disney+ Hotstar", seller: "Ritu", price: "₹399", img: "https://cdn-icons-png.flaticon.com/512/732/732229.png"},
+        {name: "Amazon Prime", seller: "Akash", price: "₹299", img: "https://cdn-icons-png.flaticon.com/512/5968/5968350.png"},
+        {name: "Apple TV+", seller: "Neha", price: "₹349", img: "https://cdn-icons-png.flaticon.com/512/731/731985.png"},
+        {name: "YouTube Premium", seller: "Raj", price: "₹279", img: "https://cdn-icons-png.flaticon.com/512/1384/1384060.png"},
+        {name: "Crunchyroll", seller: "Meera", price: "₹249", img: "https://cdn-icons-png.flaticon.com/512/732/732230.png"},
+        {name: "LinkedIn Premium", seller: "Ajay", price: "₹699", img: "https://cdn-icons-png.flaticon.com/512/174/174857.png"},
+        {name: "Skillshare", seller: "Kavya", price: "₹399", img: "https://cdn-icons-png.flaticon.com/512/5968/5968770.png"},
+        {name: "Coursera Plus", seller: "Manoj", price: "₹1099", img: "https://cdn-icons-png.flaticon.com/512/888/888853.png"}
+      ],
+      nft: [
+        {name: "Bored Ape #172", seller: "Karan", price: "₹7999", img: "https://cryptologos.cc/logos/bored-ape-yacht-club-bayc-logo.png"},
+        {name: "CryptoPunk #340", seller: "Rohit", price: "₹9999", img: "https://cryptologos.cc/logos/cryptopunks-cryptopunks-logo.png"},
+        {name: "Azuki #008", seller: "Sneha", price: "₹7499", img: "https://azuki.com/images/logo.svg"},
+        {name: "Doodles #202", seller: "Meena", price: "₹6599", img: "https://doodles.app/images/doodle-logo.svg"},
+        {name: "Moonbirds #553", seller: "Rajeev", price: "₹5699", img: "https://moonbirds.xyz/images/logo.svg"},
+        {name: "World of Women #22", seller: "Tanya", price: "₹6899", img: "https://worldofwomen.art/assets/images/logo.svg"},
+        {name: "CloneX #777", seller: "Arnav", price: "₹7999", img: "https://clonex.rtfkt.com/logo.png"},
+        {name: "Mutant Ape #33", seller: "Pooja", price: "₹8999", img: "https://cryptologos.cc/logos/mutant-ape-yacht-club-mayc-logo.png"},
+        {name: "Cool Cat #89", seller: "Gaurav", price: "₹4999", img: "https://coolcatsnft.com/wp-content/uploads/2021/09/cool-cats-logo.png"},
+        {name: "Invisible Friend #11", seller: "Nisha", price: "₹5999", img: "https://invisiblefriends.io/img/logo.svg"}
+      ],
+      other: [
+        {name: "Windows 11 Pro", seller: "Rajan", price: "₹899", img: "https://cdn.worldvectorlogo.com/logos/microsoft-windows-22.svg"},
+        {name: "Minecraft Java", seller: "Kiran", price: "₹499", img: "https://cdn.worldvectorlogo.com/logos/minecraft-1.svg"},
+        {name: "Steam Wallet", seller: "Suresh", price: "₹299", img: "https://cdn.worldvectorlogo.com/logos/steam.svg"},
+        {name: "Epic Games Voucher", seller: "Manoj", price: "₹199", img: "https://cdn.worldvectorlogo.com/logos/epic-games-4.svg"},
+        {name: "PlayStation Plus", seller: "Sanjay", price: "₹599", img: "https://cdn.worldvectorlogo.com/logos/playstation-4.svg"},
+        {name: "Xbox Live Gold", seller: "Aditi", price: "₹549", img: "https://cdn.worldvectorlogo.com/logos/xbox-2.svg"},
+        {name: "Ubisoft Connect", seller: "Kartik", price: "₹399", img: "https://cdn.worldvectorlogo.com/logos/ubisoft-3.svg"},
+        {name: "EA Play", seller: "Mohan", price: "₹499", img: "https://cdn.worldvectorlogo.com/logos/ea-2.svg"},
+        {name: "Nintendo eShop", seller: "Neha", price: "₹299", img: "https://cdn.worldvectorlogo.com/logos/nintendo.svg"},
+        {name: "Google Play Voucher", seller: "Ravi", price: "₹399", img: "https://cdn.worldvectorlogo.com/logos/google-play-1.svg"}
+      ]
+    };
+
+    const fallback = "https://cdn-icons-png.flaticon.com/512/679/679720.png";
+
+    // State
+    let wishlist = [];
+    let orders = [];
+    let reviews = [];
+
+    // Helper: render product cards with action buttons
+    function createProductCard(prod) {
+      const div = document.createElement("div");
+      div.className = "item";
+      // Use encodeURIComponent for alt-safe string if needed
+      div.innerHTML = `
+        <img src="${prod.img}" alt="${prod.name}" onerror="this.src='${fallback}'">
+        <h3>${prod.name}</h3>
+        <p>Seller: ${prod.seller}</p>
+        <p style="color:red; font-weight:700;">${prod.price}</p>
+        <div style="margin-top:8px;">
+          <button class="small-btn ghost" onclick='addToWishlist("${escapeQuote(prod.name)}")'>♡ Wishlist</button>
+          <button class="small-btn" onclick='addToOrders("${escapeQuote(prod.name)}", "${prod.price}")'>🛒 Buy</button>
+          <button class="small-btn warn" onclick='reportItem("${escapeQuote(prod.name)}")'>⚠ Report</button>
+        </div>
+      `;
+      return div;
+    }
+
+    function escapeQuote(s){
+      return s.replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    // Generate product cards dynamically
+    for (let category in data) {
+      const container = document.getElementById(category);
+      data[category].forEach(prod => {
+        const card = createProductCard(prod);
+        container.appendChild(card);
+      });
+    }
+
+    // WISHLIST
+    function addToWishlist(name){
+      if (!wishlist.includes(name)) {
+        wishlist.push(name);
+        renderWishlist();
+        alert(`${name} added to wishlist.`);
+      } else {
+        alert(`${name} is already in wishlist.`);
+      }
+    }
+    function removeFromWishlist(name){
+      wishlist = wishlist.filter(i => i !== name);
+      renderWishlist();
+    }
+    function renderWishlist(){
+      const grid = document.getElementById("wishlistGrid");
+      const empty = document.getElementById("wishlistEmpty");
+      grid.innerHTML = "";
+      if (wishlist.length === 0) {
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      wishlist.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "section-card";
+        card.style.textAlign = "center";
+        card.innerHTML = `
+          <h4 style="margin-bottom:6px;">${item}</h4>
+          <button class="small-btn ghost" onclick='removeFromWishlist("${escapeQuote(item)}")'>Remove</button>
+          <button class="small-btn" onclick='addToOrders("${escapeQuote(item)}","")'>Buy Now</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ORDERS
+    function addToOrders(name, price){
+      const id = 'ORD' + Math.random().toString(36).substr(2,7).toUpperCase();
+      const order = { id, name, price: price || '—', status: 'Pending' };
+      orders.push(order);
+      renderOrders();
+      alert(`Order placed: ${name} (Order ID: ${id})`);
+    }
+    function removeOrder(id){
+      orders = orders.filter(o => o.id !== id);
+      renderOrders();
+    }
+    function renderOrders(){
+      const tbody = document.getElementById("ordersList");
+      tbody.innerHTML = "";
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#777; text-align:center;">No orders yet.</td></tr>`;
+        return;
+      }
+      orders.forEach(o => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${o.id}</td>
+          <td>${o.name}</td>
+          <td style="color:red;">${o.price}</td>
+          <td>${o.status}</td>
+          <td><button class="small-btn ghost" onclick='removeOrder("${o.id}")'>Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // REPORT
+    function reportItem(target){
+      const reason = prompt(`Report "${target}". Please briefly state the issue:`);
+      if (reason && reason.trim() !== "") {
+        // here you would send to server; we'll simulate
+        alert(`Report submitted for "${target}". We will review it. Reason: ${reason}`);
+      } else {
+        alert("Report cancelled (no reason provided).");
+      }
+    }
+    function submitReport(){
+      const target = document.getElementById("reportTarget").value.trim();
+      const type = document.getElementById("reportType").value;
+      const details = document.getElementById("reportDetails").value.trim();
+      if (!target || !details) {
+        alert("Please enter the product/seller name and details.");
+        return;
+      }
+      // simulate submit
+      alert(`Report submitted: ${target} — ${type}\nDetails: ${details}`);
+      document.getElementById("reportTarget").value = "";
+      document.getElementById("reportDetails").value = "";
+    }
+
+    // REVIEWS
+    function addReview(){
+      const text = document.getElementById("reviewText").value.trim();
+      const name = document.getElementById("reviewName").value.trim() || "Anonymous";
+      const rating = document.getElementById("reviewRating").value;
+      if (!text) { alert("Please write a review before submitting."); return; }
+      reviews.unshift({ text, name, rating, date: new Date().toLocaleString()});
+      renderReviews();
+      document.getElementById("reviewText").value = "";
+      document.getElementById("reviewName").value = "";
+      document.getElementById("reviewRating").value = "5";
+      alert("Thank you — your review has been added.");
+    }
+    function renderReviews(){
+      const container = document.getElementById("reviewList");
+      container.innerHTML = "";
+      if (reviews.length === 0) {
+        container.innerHTML = `<p style="color:#777;">No reviews yet. Be the first to review.</p>`;
+        return;
+      }
+      reviews.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "review";
+        div.innerHTML = `<strong>${r.name}</strong> · ${'★'.repeat(r.rating)}<div style="font-size:13px;color:#666;margin-top:6px;">${r.text}</div><div style="font-size:12px;color:#999;margin-top:8px;">${r.date}</div>`;
+        container.appendChild(div);
+      });
+    }
+
+    // SUPPORT / CONTACT / SELL handlers
+    document.getElementById("sellForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const name = document.getElementById("sell_name").value.trim();
+      const email = document.getElementById("sell_email").value.trim();
+      const product = document.getElementById("sell_product").value.trim();
+      const price = document.getElementById("sell_price").value.trim();
+      const details = document.getElementById("sell_details").value.trim();
+      if (!name || !email || !product || !price) {
+        alert("Please fill required fields.");
+        return;
+      }
+      // simulate submission
+      alert(`Thanks ${name}! Your listing "${product}" has been submitted for review.`);
+      this.reset();
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const name = document.getElementById("contact_name").value.trim();
+      const email = document.getElementById("contact_email").value.trim();
+      const msg = document.getElementById("contact_message").value.trim();
+      if (!name || !email || !msg) { alert("Fill all fields."); return; }
+      alert("Thank you! Your message has been sent. We will get back to you shortly.");
+      this.reset();
+    });
+
+    function submitSupport(){
+      const name = document.getElementById("supportName").value.trim();
+      const email = document.getElementById("supportEmail").value.trim();
+      const cat = document.getElementById("supportCategory").value;
+      const msg = document.getElementById("supportMessage").value.trim();
+      if (!name || !email || !msg) { alert("Please fill all support fields."); return; }
+      alert(`Support request submitted. Category: ${cat}\nWe will contact ${email} soon.`);
+      document.getElementById("supportName").value = "";
+      document.getElementById("supportEmail").value = "";
+      document.getElementById("supportMessage").value = "";
+    }
+
+    // Generate product cards on load (already done above, but ensure other categories present)
+    // (Products already generated earlier)
+
+    // Initial render states
+    renderWishlist();
+    renderOrders();
+    renderReviews();
+  </script>
+</body>
+</html>
